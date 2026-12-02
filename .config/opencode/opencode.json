@@ -1,6 +1,6 @@
 {
     "$schema": "https://opencode.ai/config.json",
-    "model": "ollama/qwen3.8:27b-mtp-large",
+    "model": "strata/qwen3.8-flash-next-unsloth-ud-iq4_xs",
     "permissions": [
         { "action": "*", "resource": "*", "effect": "ask" },
         { "action": "read", "resource": "*", "effect": "allow" },
@@ -14,8 +14,22 @@
     ],
     "experimental": { "policies": [ { "action": "provider.use", "resource": "opencode", "effect": "deny" } ] },
     "providers": {
+        "strata": {
+            "name": "Strata",
+            "package": "aisdk:@ai-sdk/openai-compatible",
+            "settings": {
+                "baseURL": "http://framework.tailc2046f.ts.net:8095/v1",
+                "apiKey": "sk-strata-oJJ-kBox4xjxD_PKXLIqUclNOOS1h0Oa"
+            },
+            "models": {
+                "qwen3.8-flash-next-unsloth-ud-iq4_xs": {
+                    "name": "Qwen 3.8 Flash Next",
+                    "limit": { "context": 65536, "output": 32000 }
+                }
+            }
+        },
         "ollama": {
-            "name": "Tailnet",
+            "name": "Ollama",
             "package": "aisdk:@ai-sdk/openai-compatible",
             "settings": { "baseURL": "http://100.112.227.27:11434/v1" },
             "models": {

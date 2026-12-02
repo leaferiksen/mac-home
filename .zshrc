@@ -1,3 +1,4 @@
+#!/usr/bin/env bash
 # zsh fuzzy caps autocomplete and Plugins
 autoload -Uz compinit && compinit
 zstyle ':completion:*' matcher-list 'm:{a-z}={A-Za-z}'
@@ -10,7 +11,7 @@ export SHELL_SESSIONS_DISABLE=1
 export OLLAMA_HOST="100.112.227.27:11434"
 export OLLAMA_NO_CLOUD=1
 export HOMEBREW_CASK_OPTS="--appdir=~/Applications"
-export PATH=$HOME/.local/bin:/opt/homebrew/sbin:/opt/homebrew/bin:$PATH
+export PATH=$HOME/.local/bin:/opt/homebrew/sbin:/opt/homebrew/bin:$HOME/Qt/6.10.3/macos/bin:$PATH
 eval "$(brew shellenv)"
 . "$HOME/.cargo/env"
 
@@ -24,7 +25,7 @@ alias q='qlmanage -p'
 alias ani-cli='ani-cli -q 1080'
 alias tailscale='/Applications/Tailscale.app/Contents/MacOS/Tailscale'
 alias fixapp='xattr -dr com.apple.quarantine'
-alias update='brew update && brew upgrade --yes && \
+alias update='brew update && brew upgrade --yes --quiet && \
       echo "\033[34m==>\033[0m Updating TLDR pages..." && tldr --update && \
       echo "\033[34m==>\033[0m Updating global Node.js..." && npm install -g npm@latest && npm update -g'
 alias upskills='npx -y skills update --global'

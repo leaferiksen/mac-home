@@ -91,19 +91,22 @@ The CLI prefixes each line with its index (\"13. Name\"); drop that."
   (string-trim
    (replace-regexp-in-string "\\`[ \t]*[0-9]+[.)][ \t]+" "" line)))
 
-(defun applemusic--list (&rest args)
-  "Run the CLI with ARGS plus the limit, and return the numbered items.
+(defun applemusic--parse-lines (out)
+  "Return the numbered items from a CLI list output string OUT.
 Only lines of the form \"N. Name\" are kept, so the CLI's header line and
 \"Use --offset\" hint are ignored."
   (mapcar #'applemusic--parse-item
           (seq-filter
            (lambda (line) (string-match-p "\\`[ \t]*[0-9]+[.)][ \t]" line))
-           (split-string
-            (apply #'applemusic--run
-                   (append args
-                           (list "--limit"
-                                 (number-to-string applemusic-list-limit))))
-            "\n" t))))
+           (split-string out "\n" t))))
+
+(defun applemusic--list (&rest args)
+  "Run the CLI with ARGS plus the limit, and return the numbered items."
+  (applemusic--parse-lines
+   (apply #'applemusic--run
+          (append args
+                  (list "--limit"
+                        (number-to-string applemusic-list-limit))))))
 
 (defun applemusic--current-volume ()
   "Return the current volume as an integer, or nil."
@@ -227,6 +230,31 @@ Keys 1-9 set the volume to 10-90 percent, and 0 sets it to 100."
       (applemusic--say "song" choice)
     (message "Nothing selected")))
 
+(defun applemusic-artist (artist)
+  "Find albums credited to ARTIST and play one.
+ARTIST is chosen from the library's artist credits (collaborations and
+featured artists included); typing a new name is allowed too.
+A single matching album plays right away; several matches are offered
+for completion and played as `am artist ARTIST ALBUM'."
+  (interactive
+   (list (applemusic--pick "Artist: " (applemusic--list "artists"))))
+  (if-let* ((artist)
+            ((not (string-empty-p artist))))
+      (let* ((out (applemusic--run "artist" artist))
+             (choices (applemusic--parse-lines out)))
+        (if choices
+            (if-let* ((choice (applemusic--pick
+                               (format "Albums credited to %s: " artist)
+                               choices))
+                      ((not (string-empty-p choice))))
+		(applemusic--say "artist" artist choice)
+              (message "No album selected"))
+          ;; No numbered list: the CLI either played the sole match or
+          ;; reported none.  Echo what it said.
+          (when (not (string-empty-p out))
+            (message "%s" out))))
+    (message "No artist selected")))
+
 ;;;; AirPlay
 
 (defun applemusic--airplay-table (devices active)
@@ -270,10 +298,11 @@ turning all other outputs off."
                       (?l "playlist" applemusic-playlist)
                       (?a "album"    applemusic-album)
                       (?s "song"     applemusic-song)
+                      (?r "artist"   applemusic-artist)
                       (?v "volume"   applemusic-volume)
                       (?p "airplay"  applemusic-airplay)
                       (?h "shuffle"  applemusic-shuffle)
-                      (?r "repeat"   applemusic-repeat))))
+                      (?e "repeat"   applemusic-repeat))))
 
 (provide 'applemusic)
 ;;; applemusic.el ends here

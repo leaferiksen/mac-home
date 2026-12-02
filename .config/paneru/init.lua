@@ -2,11 +2,11 @@ paneru.setup({
     options = {
 	focus_follows_mouse = false,
 	mouse_follows_focus = false,
-	preset_column_widths = { 0.3, 0.5, 0.7, 1 },
+	preset_column_widths = { 0.25, 0.4, 0.6, 0.75, 1 },
 	sliver_width = 1
     },
     padding = { left = 10, right = 10 },
-    swipe = { gesture = { fingers_count = 3, vertical = true } },
+    swipe = { gesture = { fingers_count = 3 } },
     bindings = {
 	-- In-Workspace Focus (Emacs style)
 	["window focus north"] = "cmd + ctrl + alt - p",

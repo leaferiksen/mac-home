@@ -10,7 +10,7 @@ osascript -e 'tell application "System Events" to make login item at end with pr
 
 osascript -e 'tell application "System Preferences" to quit'
 # set emacs as default folder handler
-defaults write -g "NSFileViewer" -string "org.gnu.Emacs"
+# defaults write -g "NSFileViewer" -string "org.gnu.Emacs"
 # fix scroll direction
 defaults write -g "com.apple.swipescrolldirection" -bool "false"
 # show scroll bars
@@ -129,6 +129,8 @@ defaults write org.hammerspoon.Hammerspoon MJConfigFile "~/.config/hammerspoon/i
 ###########
 # Homerow #
 ###########
+defaults write com.superultra.Homerow "label-material" -string "glass"
+defaults write com.superultra.Homerow "theme-id" -string "clear"
 defaults write com.superultra.Homerow "is-scroll-shortcuts-enabled" -bool "false"
 defaults write com.superultra.Homerow "label-characters" -string "arstgmneio"
 defaults write com.superultra.Homerow "label-font-size" -float "12"
