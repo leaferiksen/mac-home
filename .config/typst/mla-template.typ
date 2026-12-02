@@ -2,7 +2,6 @@
 #let author = "Leaf Eriksen"
 #let prof-name = "$professor$"
 #let class = "$class$"
-#let works-cited = "$works-cited$"
 #let has-word-count = $if(word-count)$true$else$false$endif$
 #let words = counter("words")
 
@@ -59,18 +58,11 @@
 ]
 
 // --- Works Cited ---
-$if(works-cited)$
 #show bibliography: set par(first-line-indent: 0in, hanging-indent: 0.5in)
 #set bibliography(style: "mla", title: none)
 
-#context {
-  let has_cites = query(cite).len() > 0
-  let force_full = $if(full-bibliography)$true$else$false$endif$
-  
-  if has_cites or force_full {
-    pagebreak(weak: true)
-    heading(level: 1, numbering: none, outlined: false)[Works Cited]
-    bibliography(works-cited $if(full-bibliography)$, full: true$endif$)
-  }
+#context if query(cite).len() > 0 {
+  pagebreak(weak: true)
+  heading(level: 1, numbering: none, outlined: false)[Works Cited]
 }
-$endif$
+#bibliography("/references.bib")

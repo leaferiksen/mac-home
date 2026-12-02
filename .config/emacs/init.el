@@ -37,6 +37,7 @@
 (add-hook 'text-mode-hook #'visual-line-mode)
 (add-hook 'prog-mode-hook #'visual-line-mode)
 (setcdr visual-line-mode-map nil)
+(add-hook 'after-init-hook #'nerd-icons-completion-mode)
 ;; Hide menu-bar entries that are not from the global keymap
 (let ((map (make-sparse-keymap)))
   (add-to-list 'emulation-mode-map-alists `((t . ,map)))
@@ -219,32 +220,6 @@
 (keymap-set project-prefix-map "s" #'ghostel-project)
 (keymap-set project-prefix-map "n" #'project-npm-run)
 
-;; speedbar
-;; (defun speedbar-window-width-threshold ()
-;;   "Frame width, in columns, below which `speedbar-window' is hidden.
-;; Always three times the current `speedbar-window-default-width'."
-;;   (* 4 speedbar-window-default-width))
-;; (defun speedbar-auto-toggle (frame)
-;;   "Show or hide `speedbar-window' on FRAME based on its width.
-;; `speedbar-window' is pinned at `speedbar-window-default-width'."
-;;   (and-let*
-;;       (((frame-live-p frame))
-;;        ((< (frame-width frame) (speedbar-window-width-threshold)))
-;;        ((window-live-p speedbar--window)))
-;;     (speedbar-window-mode -1))
-;;   (and-let*
-;;       (((frame-live-p frame))
-;;        ((>= (frame-width frame) (speedbar-window-width-threshold)))
-;;        ((not (window-live-p speedbar--window))))
-;;     (setq speedbar--window-width speedbar-window-default-width)
-;;     (speedbar-window-mode 1))
-;;   (when-let* (((window-live-p speedbar--window))
-;; 	      (delta (- speedbar-window-default-width (window-width speedbar--window)))
-;; 	      ((not (zerop delta))))
-;;     (ignore-errors (window-resize speedbar--window delta t))))
-;; (add-hook 'window-size-change-functions #'speedbar-auto-toggle)
-;; (dolist (fn '(speedbar nerd-icons-speedbar-mode)) (add-hook 'emacs-startup-hook fn))
-
 ;; ytr
 
 (with-eval-after-load 'ytr
@@ -353,6 +328,34 @@ and `custom-set-faces' forms, which Custom formats itself."
 (setq arduino-cli-default-fqbn "arduino:avr:uno"
       arduino-cli-default-port "/dev/cu.usbmodem2101")
 
+;; bibtex-completion
+
+(with-eval-after-load 'bibtex-completion
+  (setf (alist-get 'markdown-ts-mode bibtex-completion-format-citation-functions)
+        #'bibtex-completion-format-citation-pandoc-citeproc))
+
+(add-hook 'markdown-ts-mode-hook
+          (lambda ()
+            (let ((local-bib (expand-file-name "references.bib" default-directory)))
+              (when (file-exists-p local-bib)
+                (setq-local bibtex-completion-bibliography (list local-bib))))))
+
+(defun my/insert-citation (&optional refresh)
+  "Pick a BibTeX entry via `bibtex-completion' and insert its citation.
+With prefix argument REFRESH, clear and reload the bibliography cache."
+  (interactive "P")
+  (require 'bibtex-completion)
+  (when refresh (bibtex-completion-clear-cache))
+  (bibtex-completion-init)
+  (let* ((entries (bibtex-completion-candidates))
+         (width (- (frame-width) 4))
+         (labels (mapcar (lambda (e) (bibtex-completion-format-entry (cdr e) width)) entries))
+         (pick (completing-read "Cite: " labels nil t))
+         (idx (cl-position pick labels :test #'string=))
+         (key (and idx (bibtex-completion-get-value "=key=" (nth idx entries)))))
+    (when key
+      (bibtex-completion-insert-citation (list key)))))
+
 ;; csv-mode
 (add-hook 'csv-mode-hook #'csv-align-mode)
 
@@ -451,7 +454,7 @@ Prompts for a template: [m]LA, [r]esume, or [d]efault (no template)."
   (modify-category-entry ?\] ?|))
 
 (defvar-keymap markdown-actions-prefix-map
-  "1" #'markdown-h1-title "2" #'markdown-h2-today "f" #'markdown-mla-frontmatter)
+  "1" #'markdown-h1-title "2" #'markdown-h2-today "f" #'markdown-mla-frontmatter "c" #'my/insert-citation)
 
 (autoload 'markdown-ts-mode "markdown-ts-mode" "Major mode for Markdown using tree-sitter." t)
 (add-to-list 'auto-mode-alist '("\\.md\\'" . markdown-ts-mode))
@@ -466,7 +469,7 @@ Prompts for a template: [m]LA, [r]esume, or [d]efault (no template)."
   (add-hook 'markdown-ts-mode-hook fn))
 
 (with-eval-after-load 'markdown-ts-mode
-  (keymap-set markdown-ts-mode-map "C-c C-m" markdown-actions-prefix-map)
+  (keymap-set markdown-ts-mode-map "C-c M" markdown-actions-prefix-map)
   (keymap-set markdown-ts-mode-map "<tab>" #'markdown-ts-demote)
   (keymap-set markdown-ts-mode-map "<backtab>" #'markdown-ts-promote)
   (dotimes (i 6)
@@ -510,6 +513,10 @@ Prompts for a template: [m]LA, [r]esume, or [d]efault (no template)."
  '(auto-save-default nil)
  '(auto-save-visited-mode t)
  '(backward-delete-char-untabify-method nil)
+ '(bibtex-completion-bibliography '("references.bib"))
+ '(bibtex-completion-cite-prompt-for-optional-arguments nil)
+ '(bibtex-completion-display-formats
+   '((t . "${=type=:7}  |  ${year:4}  |  ${author:24}  |  ${title:72}")))
  '(column-number-mode t)
  '(completion-auto-help nil)
  '(completion-eager-display nil)
@@ -517,6 +524,7 @@ Prompts for a template: [m]LA, [r]esume, or [d]efault (no template)."
  '(completion-ignore-case t t)
  '(completions-format 'one-column)
  '(completions-sort 'historical)
+ '(confirm-kill-emacs 'y-or-n-p)
  '(context-menu-mode t)
  '(csv-align-max-width 72)
  '(csv-align-padding 3)
@@ -584,15 +592,17 @@ Prompts for a template: [m]LA, [r]esume, or [d]efault (no template)."
  '(osx-dictionary-allowed-dictionaries
    '("New Oxford American Dictionary" "Oxford American Writer’s Thesaurus" "Wikipedia"))
  '(package-selected-packages
-   '(agent-shell anglish apheleia arduino-cli-mode betweenle clojure-mode consult csv-mode
-		 dwim-shell-command elfeed elfeed-org elfmt exec-path-from-shell ghostel
-		 google-translate hackernews lorem-ipsum markdown-indent-mode nerd-icons-multimodal
-		 nerd-icons-speedbar nov obsidian-cli osx-dictionary rainbow-mode read-aloud remoto
-		 swift-mode typst-ts-mode visual-fill-column writegood-mode ytr))
+   '(agent-shell anglish apheleia arduino-cli-mode betweenle bibtex-completion clojure-mode consult
+		 csv-mode dwim-shell-command elfeed elfeed-org elfmt exec-path-from-shell ghostel
+		 google-translate hackernews lorem-ipsum markdown-indent-mode nerd-icons-completion
+		 nerd-icons-multimodal nerd-icons-speedbar nov obsidian-cli osx-dictionary
+		 rainbow-mode read-aloud remoto swift-mode typst-ts-mode visual-fill-column
+		 writegood-mode ytr))
  '(package-vc-allow-build-commands t)
  '(package-vc-register-as-project nil)
  '(package-vc-selected-packages
-   '((ytr :vc-backend Git :url "https://github.com/xenodium/ytr")
+   '((consult-bibtex :vc-backend Git :url "https://github.com/mohkale/consult-bibtex")
+     (ytr :vc-backend Git :url "https://github.com/xenodium/ytr")
      (nerd-icons-speedbar :vc-backend Git :url "https://github.com/Akane-6730/nerd-icons-speedbar")
      (betweenle :vc-backend Git :url "https://github.com/vikram-mandyam/betweenle.el")
      (nerd-icons-multimodal :vc-backend Git :url
