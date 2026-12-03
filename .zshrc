@@ -34,6 +34,16 @@ alias fixnode='brew unlink node && brew link --overwrite node'
 mkicon() {
   xcrun actool "$1" --compile . --platform macosx --minimum-deployment-target 26.0 --app-icon "${1%.*}" --output-partial-info-plist ./partial.plist
 }
+shrinkpdf() {
+  if [ "$#" -lt 2 ]; then
+    echo "Usage: shrinkpdf <input.pdf> <output.pdf> [screen|ebook|printer]"
+    return 1
+  fi
+  local preset="${3:-ebook}"
+  gs -sDEVICE=pdfwrite -dCompatibilityLevel=1.4 -dPDFSETTINGS="/$preset" -dNOPAUSE -dQUIET -dBATCH \
+    -sOutputFile="$2" \
+    "$1"
+}
 
 # My BSD utils
 alias myip='ifconfig | grep "inet "'

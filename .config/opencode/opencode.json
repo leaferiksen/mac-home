@@ -9,6 +9,7 @@
         { "action": "webfetch", "resource": "*", "effect": "allow" },
         { "action": "todowrite", "resource": "*", "effect": "allow" },
         { "action": "skill", "resource": "*", "effect": "allow" },
+        { "action": "question", "resource": "*", "effect": "deny" },
         { "action": "agent-tinyfish-ai_*", "resource": "*", "effect": "allow" },
         { "action": "sosumi_*", "resource": "*", "effect": "allow" }
     ],

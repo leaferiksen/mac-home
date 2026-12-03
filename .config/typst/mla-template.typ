@@ -57,6 +57,10 @@
   $body$
 ]
 
+$if(nocite)$
+#place(hide[$nocite$])
+$endif$
+
 // --- Works Cited ---
 #show bibliography: set par(first-line-indent: 0in, hanging-indent: 0.5in)
 #set bibliography(style: "mla", title: none)

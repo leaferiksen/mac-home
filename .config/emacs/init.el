@@ -469,7 +469,7 @@ Prompts for a template: [m]LA, [r]esume, or [d]efault (no template)."
   (add-hook 'markdown-ts-mode-hook fn))
 
 (with-eval-after-load 'markdown-ts-mode
-  (keymap-set markdown-ts-mode-map "C-c M" markdown-actions-prefix-map)
+  (keymap-set markdown-ts-mode-map "C-c <down>" markdown-actions-prefix-map)
   (keymap-set markdown-ts-mode-map "<tab>" #'markdown-ts-demote)
   (keymap-set markdown-ts-mode-map "<backtab>" #'markdown-ts-promote)
   (dotimes (i 6)
@@ -515,8 +515,7 @@ Prompts for a template: [m]LA, [r]esume, or [d]efault (no template)."
  '(backward-delete-char-untabify-method nil)
  '(bibtex-completion-bibliography '("references.bib"))
  '(bibtex-completion-cite-prompt-for-optional-arguments nil)
- '(bibtex-completion-display-formats
-   '((t . "${=type=:7}  |  ${year:4}  |  ${author:24}  |  ${title:72}")))
+ '(bibtex-completion-display-formats '((t . " ${year:4}  |  ${author:18}  |  ${title:*}")))
  '(column-number-mode t)
  '(completion-auto-help nil)
  '(completion-eager-display nil)

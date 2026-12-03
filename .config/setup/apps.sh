@@ -2,7 +2,7 @@
 set -euo pipefail
 
 # general cli
-brew install --formula anomalyco/tap/opencode-2 bun cmatrix ffmpeg gh harper imagemagick media-info mole mpv ollama pandoc paneru pngpaste tealdeer typst yqrashawn/goku/goku yt-dlp zsh-autosuggestions zsh-syntax-highlighting
+brew install --formula anomalyco/tap/opencode-2 bun cmatrix ffmpeg gh gs harper imagemagick media-info mole mpv ollama pandoc paneru pngpaste tealdeer typst yqrashawn/goku/goku yt-dlp zsh-autosuggestions zsh-syntax-highlighting
 paneru install && paneru start
 
 # general apps
