@@ -38,6 +38,7 @@
 (add-hook 'prog-mode-hook #'visual-line-mode)
 (setcdr visual-line-mode-map nil)
 (add-hook 'after-init-hook #'nerd-icons-completion-mode)
+
 ;; Hide menu-bar entries that are not from the global keymap
 (let ((map (make-sparse-keymap)))
   (add-to-list 'emulation-mode-map-alists `((t . ,map)))
@@ -182,7 +183,6 @@
 
   (keymap-global-set "s-z" #'undo-only)
   (keymap-global-set "s-Z" #'undo-redo)
-  (keymap-global-set "s-w" #'kill-current-buffer)
   (keymap-global-set "C-M-y" #'yank-pop)
   ;; enable standard macOS emoji binding
   (keymap-global-set "H-e" #'ns-do-show-character-palette)
@@ -462,8 +462,10 @@ Prompts for a template: [m]LA, [r]esume, or [d]efault (no template)."
 (dolist (fn '(variable-pitch-mode
               visual-fill-column-mode
               markdown-indent-mode
+	      markdown-ts-appear-mode
               obsidian-cli-mode
               macos-text-qol-mode
+	      markdown-ts-dnd-mode
               markdown-ts-csv-align-mode
               markdown-link-wrap-hook))
   (add-hook 'markdown-ts-mode-hook fn))
@@ -475,13 +477,32 @@ Prompts for a template: [m]LA, [r]esume, or [d]efault (no template)."
   (dotimes (i 6)
     (set-face-attribute (intern (format "markdown-ts-heading-%d" (1+ i))) nil
                         :inherit (intern (format "modus-themes-heading-%d" (1+ i)))))
+
+  ;; Work around an Emacs 31.1 markdown-ts-mode bug in
+  ;; `markdown-ts--fontify-bare-uri` where `(eq uri-start 0)` is false for
+  ;; non-zero buffer positions, causing bare URLs to get a `mailto:` prefix
+  ;; and open `message-mode` instead of `browse-url`.
+  (defun my/markdown-ts-strip-mailto-http (args)
+    (pcase args
+      (`(,beg ,end ,url)
+       (list beg end
+             (if (and (stringp url)
+                      (string-match-p "\\`mailto:https?://" url))
+                 (replace-regexp-in-string "\\`mailto:" "" url)
+               url)))
+      (_ args)))
   ;; Links without a scheme, anchor, or extension point to other markdown files.
+  (defun my/markdown-ts-append-md (orig-fn beg end url)
+    (funcall orig-fn beg end
+             (if (and (stringp url)
+                      (string-match-p "\\`#\\|\\`[a-z]+:\\|\\.[a-zA-Z0-9]+\\'" url))
+		 url
+               (concat url ".md"))))
+  ;; activate the fix above after appending .md
+  (advice-add 'markdown-ts--make-link-button :filter-args
+              #'my/markdown-ts-strip-mailto-http)
   (advice-add 'markdown-ts--make-link-button :around
-              (lambda (orig-fn beg end url)
-                (funcall orig-fn beg end
-                         (if (string-match-p "\\`#\\|\\`[a-z]+:\\|\\.[a-zA-Z]+" url)
-                             url
-                           (concat url ".md"))))))
+              #'my/markdown-ts-append-md))
 
 ;; nov
 (add-to-list 'auto-mode-alist '("\\.epub\\'" . nov-mode))
@@ -593,10 +614,10 @@ Prompts for a template: [m]LA, [r]esume, or [d]efault (no template)."
  '(package-selected-packages
    '(agent-shell anglish apheleia arduino-cli-mode betweenle bibtex-completion clojure-mode consult
 		 csv-mode dwim-shell-command elfeed elfeed-org elfmt exec-path-from-shell ghostel
-		 google-translate hackernews lorem-ipsum markdown-indent-mode nerd-icons-completion
-		 nerd-icons-multimodal nerd-icons-speedbar nov obsidian-cli osx-dictionary
-		 rainbow-mode read-aloud remoto swift-mode typst-ts-mode visual-fill-column
-		 writegood-mode ytr))
+		 google-translate hackernews lorem-ipsum markdown-indent-mode markdown-ts-appear
+		 nerd-icons-completion nerd-icons-multimodal nerd-icons-speedbar nov obsidian-cli
+		 osx-dictionary rainbow-mode read-aloud remoto swift-mode typst-ts-mode
+		 visual-fill-column writegood-mode ytr))
  '(package-vc-allow-build-commands t)
  '(package-vc-register-as-project nil)
  '(package-vc-selected-packages
@@ -651,6 +672,7 @@ Prompts for a template: [m]LA, [r]esume, or [d]efault (no template)."
  '(default ((t (:family "Maple Mono CN" :height 140))))
  '(fixed-pitch ((t (:family "Maple Mono CN" :height 140))))
  '(markdown-indent-mode-hide-hash ((t (:inherit shadow))))
+ '(markdown-ts-code-block-markup-hidden ((t (:inherit markdown-ts-code-block))))
  '(markdown-ts-in-code-block ((t (:inherit fixed-pitch))))
  '(mode-line-active ((t (:box (:line-width 5 :style flat-button)))))
  '(mode-line-inactive ((t (:box (:line-width 5 :style flat-button)))))

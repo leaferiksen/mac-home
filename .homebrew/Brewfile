@@ -1,0 +1,115 @@
+tap "anomalyco/tap"
+tap "d12frosted/emacs-plus", trusted: true
+tap "yqrashawn/goku"
+# Archival front-end
+brew "atool"
+# Incredibly fast JavaScript runtime, bundler, test runner, and package manager
+brew "bun"
+# Console Matrix
+brew "cmatrix"
+# Play, record, convert, and stream select audio and video codecs
+brew "ffmpeg"
+# GitHub command-line tool
+brew "gh"
+# Interpreter for PostScript and PDF
+brew "ghostscript"
+# Grammar Checker for Developers
+brew "harper"
+# Tools and libraries to manipulate images in select formats
+brew "imagemagick"
+# Unified display of technical and tag data for audio/video
+brew "media-info"
+# Deep clean and optimize your Mac
+brew "mole"
+# Feature-rich command-line audio/video downloader
+brew "yt-dlp"
+# Media player based on MPlayer and mplayer2
+brew "mpv"
+# Open-source, cross-platform JavaScript runtime environment
+brew "node"
+# Swiss-army knife of markup format conversion
+brew "pandoc"
+# Sliding, tiling window manager for MacOS
+brew "paneru"
+# Paste PNG into files
+brew "pngpaste"
+# Protocol buffers (Google's data interchange format)
+brew "protobuf"
+# Plugin and runtime library for using protobuf with Swift
+brew "swift-protobuf"
+# Very fast implementation of tldr in Rust
+brew "tealdeer"
+# Markup-based typesetting system
+brew "typst"
+# Generate your Xcode project from a spec file and your folder structure
+brew "xcodegen"
+# Fish-like fast/unobtrusive autosuggestions for zsh
+brew "zsh-autosuggestions"
+# Fish shell like syntax highlighting for zsh
+brew "zsh-syntax-highlighting"
+# OpenCode V2 - the AI coding agent for the terminal
+brew "anomalyco/tap/opencode-v2", trusted: true
+# karabiner configurator
+brew "yqrashawn/goku/goku", trusted: true
+# Image editing and design software
+cask "affinity"
+# Memory training application
+cask "anki"
+# E-books management software
+cask "calibre"
+# Emulator to play GameCube and Wii games
+cask "dolphin"
+# GNU Emacs text editor with patches
+cask "d12frosted/emacs-plus/emacs-plus-app", trusted: true
+# Expanded family of low-vision reading fonts with variable weights
+cask "font-atkinson-hyperlegible-next", pin: true
+# Monospaced coding font with CJK glyphs
+cask "font-maple-mono-cn"
+# Icon-only font providing Nerd Fonts symbols for terminal fallback
+cask "font-symbols-only-nerd-font"
+# Web browser
+cask "google-chrome"
+# Desktop automation application
+cask "hammerspoon"
+# Open-source video transcoder
+cask "handbrake-app"
+# Keyboard shortcuts for every button on your screen
+cask "homerow"
+# Free and open-source media player
+cask "iina"
+# Tool to show what is persistently installed on the computer
+cask "knockknock"
+# Free and open-source painting and sketching program
+cask "krita"
+# Minecraft modding platform
+cask "modrinth"
+# GameStream client
+cask "moonlight"
+# Smooths scrolling and set mouse scroll directions independently
+cask "mos@beta"
+# Read-only disk space visualiser
+cask "neodisk"
+# Knowledge base that works on top of a local folder of plain text Markdown files
+cask "obsidian"
+# Local-first, agent-native design tool
+cask "open-design"
+# Simple menu bar app to view and interact with reminders
+cask "reminders-menubar"
+# Online multiplayer game platform
+cask "roblox"
+# Notepad with a built-in calculator
+cask "soulver"
+# Dictation tool including LLM reformatting
+cask "superwhisper"
+# Real time file synchronisation software
+cask "syncthing-app"
+# Open-source BitTorrent client
+cask "transmission"
+# Virtualization tool
+cask "virtualbuddy"
+# Collect, organise, cite, and share research sources
+cask "zotero"
+npm "npm-check-updates"
+npm "tailwindcss-language-server"
+npm "typescript-language-server"
+npm "vscode-langservers-extracted"

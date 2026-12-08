@@ -25,7 +25,7 @@
             "models": {
                 "qwen3.8-flash-next-unsloth-ud-iq4_xs": {
                     "name": "Qwen 3.8 Flash Next",
-                    "limit": { "context": 65536, "output": 32000 }
+                    "limit": { "context": 131072, "output": 32000 }
                 }
             }
         },

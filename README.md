@@ -48,7 +48,8 @@ Spotlight → Full Disk Access → /System/Applications/Utilities/Terminal.app, 
 ```bash
 softwareupdate --install-rosetta --agree-to-license && \
 chmod -R +w /opt/homebrew && \
-./.config/setup/apps.sh && \
+brew bundle install --global && \
+paneru install && paneru start \
 ./.config/setup/preferences.sh
 ```
 

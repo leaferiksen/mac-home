@@ -13,7 +13,6 @@ export OLLAMA_NO_CLOUD=1
 export HOMEBREW_CASK_OPTS="--appdir=~/Applications"
 export PATH=$HOME/.local/bin:/opt/homebrew/sbin:/opt/homebrew/bin:$HOME/Qt/6.10.3/macos/bin:$PATH
 eval "$(brew shellenv)"
-. "$HOME/.cargo/env"
 
 # named directories
 export ic="/Users/leaf/Library/Mobile Documents/com~apple~CloudDocs/"
@@ -25,6 +24,7 @@ alias q='qlmanage -p'
 alias ani-cli='ani-cli -q 1080'
 alias tailscale='/Applications/Tailscale.app/Contents/MacOS/Tailscale'
 alias fixapp='xattr -dr com.apple.quarantine'
+alias backupbrew='brew bundle dump --global --force'
 alias update='brew update && brew upgrade --yes --quiet && \
       echo "\033[34m==>\033[0m Updating TLDR pages..." && tldr --update && \
       echo "\033[34m==>\033[0m Updating global Node.js..." && npm install -g npm@latest && npm update -g'
