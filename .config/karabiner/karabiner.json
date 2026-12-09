@@ -40,6 +40,17 @@
           "type" : "basic"
         } ]
       }, {
+        "description" : "Give Mission Control (f3) to Paneru",
+        "manipulators" : [ {
+          "from" : {
+            "key_code" : "f3"
+          },
+          "to" : [ {
+            "key_code" : "f13"
+          } ],
+          "type" : "basic"
+        } ]
+      }, {
         "description" : "Toggle dark mode with ⌘f6 or 􀆪D",
         "manipulators" : [ {
           "from" : {

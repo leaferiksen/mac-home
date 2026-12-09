@@ -372,7 +372,8 @@ With prefix argument REFRESH, clear and reload the bibliography cache."
   (dwim-shell-command-on-marked-files "MediaInfo" "mediainfo '<<f>>'" :utils "mediainfo"))
 (defun dwim-file-to-pdf ()
   "Convert marked files to PDF via pandoc and typst.
-Prompts for a template: [m]LA, [r]esume, or [d]efault (no template)."
+Prompts for a template: [m]LA, [r]esume, or [d]efault (no template).
+Jump to the PDF in Dired when done, whether or not one was there before."
   (interactive)
   (let* ((choice (read-char-choice "Template: [m]LA, [r]esume, [d]efault? " '(?m ?r ?d)))
          (templates '((?m . "mla-template.typ") (?r . "resume.typ")))
@@ -380,11 +381,44 @@ Prompts for a template: [m]LA, [r]esume, or [d]efault (no template)."
           (if-let* ((file (alist-get choice templates))
 		    (path (expand-file-name file "~/.config/typst/")))
               (format " --template=%s" (shell-quote-argument path))
-            "")))
+            ""))
+         ;; pandoc's typst engine stages a copy of every resource the
+         ;; document uses in a `media-<hash>' directory beside the source
+         ;; file and deletes it when it finishes.  iCloud Drive sometimes
+         ;; lets the files go but refuses the now-empty directories, so
+         ;; sweep those husks before converting (it has released the
+         ;; previous run's by then) and best-effort afterwards, without
+         ;; letting the sweep hide pandoc's own exit status.
+         (sweep "find . -maxdepth 1 -type d -regex './media-[0-9a-f]\\{16\\}' -exec rm -rf {} +")
+         (script (format "%s; pandoc '<<f>>' -o '<<fne>>.pdf' --pdf-engine=typst%s; st=$?; %s 2>/dev/null; exit $st"
+                         sweep template-flag sweep))
+         ;; The same files `dwim-shell-command-on-marked-files' draws, as
+         ;; the PDFs this command is about to write.
+         (pdfs (mapcar (lambda (file)
+                         (concat (file-name-sans-extension (expand-file-name file)) ".pdf"))
+                       (dwim-shell-command--files))))
     (dwim-shell-command-on-marked-files
      "Converting to pdf"
-     (format "pandoc '<<f>>' -o '<<fne>>.pdf' --extract-media=images --pdf-engine=typst%s" template-flag)
-     :silent-success t)))
+     script
+     ;; Replaces the default focus handling, which only jumps to files
+     ;; that are new to the directory and so has nothing to show when a
+     ;; conversion merely overwrites the PDF it made last time.
+     :on-completion
+     (lambda (buffer process)
+       (if (/= 0 (process-exit-status process))
+           (progn
+             (switch-to-buffer buffer)
+             (message "Converting to pdf failed"))
+         (kill-buffer buffer)
+         (when-let ((pdf (car (last pdfs))))
+           ;; Revert any Dired buffer already showing the directory
+           ;; before jumping: dired-jump's recovery for a stale
+           ;; listing inserts a second copy of it.
+           (require 'dired)
+           (dolist (dired-buffer (dired-buffers-for-dir (file-name-directory pdf)))
+             (with-current-buffer dired-buffer
+               (revert-buffer t t)))
+           (dired-jump nil pdf)))))))
 (keymap-global-set "s-i" #'dwim-file-mediainfo)
 (keymap-set global-map "<remap> <shell-command>" #'dwim-shell-command)
 (keymap-global-set "C-c p" #'dwim-file-to-pdf)
@@ -462,7 +496,6 @@ Prompts for a template: [m]LA, [r]esume, or [d]efault (no template)."
 (dolist (fn '(variable-pitch-mode
               visual-fill-column-mode
               markdown-indent-mode
-	      markdown-ts-appear-mode
               obsidian-cli-mode
               macos-text-qol-mode
 	      markdown-ts-dnd-mode
@@ -591,6 +624,7 @@ Prompts for a template: [m]LA, [r]esume, or [d]efault (no template)."
  '(ls-lisp-use-insert-directory-program nil)
  '(ls-lisp-use-localized-time-format t)
  '(make-backup-files nil)
+ '(markdown-ts-dnd-prompt t)
  '(markdown-ts-inline-images t)
  '(mode-line-collapse-minor-modes '(not flymake-mode))
  '(modus-themes-common-palette-overrides
@@ -614,10 +648,10 @@ Prompts for a template: [m]LA, [r]esume, or [d]efault (no template)."
  '(package-selected-packages
    '(agent-shell anglish apheleia arduino-cli-mode betweenle bibtex-completion clojure-mode consult
 		 csv-mode dwim-shell-command elfeed elfeed-org elfmt exec-path-from-shell ghostel
-		 google-translate hackernews lorem-ipsum markdown-indent-mode markdown-ts-appear
-		 nerd-icons-completion nerd-icons-multimodal nerd-icons-speedbar nov obsidian-cli
-		 osx-dictionary rainbow-mode read-aloud remoto swift-mode typst-ts-mode
-		 visual-fill-column writegood-mode ytr))
+		 google-translate hackernews lorem-ipsum markdown-indent-mode nerd-icons-completion
+		 nerd-icons-multimodal nerd-icons-speedbar nov obsidian-cli osx-dictionary
+		 rainbow-mode read-aloud remoto swift-mode typst-ts-mode visual-fill-column
+		 writegood-mode ytr))
  '(package-vc-allow-build-commands t)
  '(package-vc-register-as-project nil)
  '(package-vc-selected-packages
@@ -674,6 +708,7 @@ Prompts for a template: [m]LA, [r]esume, or [d]efault (no template)."
  '(markdown-indent-mode-hide-hash ((t (:inherit shadow))))
  '(markdown-ts-code-block-markup-hidden ((t (:inherit markdown-ts-code-block))))
  '(markdown-ts-in-code-block ((t (:inherit fixed-pitch))))
+ '(markdown-ts-list-marker ((t (:inherit (shadow fixed-pitch)))))
  '(mode-line-active ((t (:box (:line-width 5 :style flat-button)))))
  '(mode-line-inactive ((t (:box (:line-width 5 :style flat-button)))))
  '(speedbar-separator-face ((t (:box (:line-width 5 :style flat-button)))))

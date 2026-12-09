@@ -1,5 +1,6 @@
 tap "anomalyco/tap"
 tap "d12frosted/emacs-plus", trusted: true
+tap "omlahore/tap"
 tap "yqrashawn/goku"
 # Archival front-end
 brew "atool"
@@ -49,6 +50,8 @@ brew "zsh-autosuggestions"
 brew "zsh-syntax-highlighting"
 # OpenCode V2 - the AI coding agent for the terminal
 brew "anomalyco/tap/opencode-v2", trusted: true
+# Debloat macOS: turn off Apple Intelligence, analytics, ads and pop-ups
+brew "omlahore/tap/removemacai", trusted: true
 # karabiner configurator
 brew "yqrashawn/goku/goku", trusted: true
 # Image editing and design software

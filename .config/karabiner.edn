@@ -1,6 +1,8 @@
 {:applications {:emacs ["^org\\.gnu\\.Emacs$"]}
  :main [{:des "Adjust keyboard brightness with ⌘f1 and ⌘f2"
 	 :rules [ [:!CC##f1 :illumination_decrement][:!CC##f2 :illumination_increment]]}
+	{:des "Give Mission Control (f3) to Paneru"
+	 :rules [ [:f3 :f13]]}
 	{:des "Toggle dark mode with ⌘f6 or 􀆪D"
  	 :rules [[:!CCf6 "osascript -e 'tell application \"System Events\" to tell appearance preferences to set dark mode to not dark mode'"]
 		 [:!Ff "osascript -e 'tell application \"System Events\" to tell appearance preferences to set dark mode to not dark mode'"]]}

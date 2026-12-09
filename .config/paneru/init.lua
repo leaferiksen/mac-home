@@ -31,16 +31,19 @@ paneru.setup({
 
 	-- Stacking & Layout Controls
 	["window stack"]    = "cmd + ctrl + alt - x",
-	["window unstack"]  = "cmd + ctrl + alt - c",
+	["window unstack"]  = "cmd + ctrl + alt - z",
 
 	-- Resizing & Positioning
-	["window resize"]            = "cmd + ctrl + alt - r",
-	["window shrink"]            = "cmd + ctrl + alt - s",
-	["window center"]            = "cmd + ctrl + alt - c",
-	["window manage"]            = "cmd + ctrl + alt - m",
-	["overview"]                 = "cmd + ctrl + alt - v",
+	["window resize"]  = "cmd + ctrl + alt - r",
+	["window shrink"]  = "cmd + ctrl + alt - s",
+	["window center"]  = "cmd + ctrl + alt - c",
+	["window manage"]  = "cmd + ctrl + alt - w",
+	["overview"]       = "fn - f13",
     },
-    decorations = { inactive = { dim = { opacity = -0.1, opacity_night = -0.1 } } },
+    decorations = {
+	menu = { enabled = false },
+	inactive = { dim = { opacity = -0.1, opacity_night = -0.1 } },
+    },
     restore = { enabled = true, startup_grace_ms = 2000 },
     windows = {
 	all = { title = ".*", vertical_padding = 20, horizontal_padding = 10 },
