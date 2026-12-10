@@ -1,7 +1,13 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# enable eject menulet
 # open "/System/Library/CoreServices/Menu Extras/Eject.menu"
+# or disable it
+# defaults delete com.apple.systemuiserver menuExtras
+# defaults delete com.apple.systemuiserver "NSStatusItem VisibleCC com.apple.menuextra.eject"
+# killall SystemUIServer
+
 osascript -e 'tell application "System Events" to get the name of every login item'
 osascript -e 'tell application "System Events" to make login item at end with properties {path:"/Applications/Pure Paste.app", hidden:false}'
 osascript -e 'tell application "System Events" to make login item at end with properties {path:"/Users/leaf/Applications/Obsidian.app", hidden:false}'

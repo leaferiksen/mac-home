@@ -641,6 +641,7 @@ Jump to the PDF in Dired when done, whether or not one was there before."
  '(nov-text-width t)
  '(ns-alternate-modifier 'none)
  '(ns-function-modifier 'hyper)
+ '(ns-right-alternate-modifier 'meta)
  '(obsidian-cli-note-extensions '("md" "tsv"))
  '(obsidian-cli-rename-on-save t)
  '(osx-dictionary-allowed-dictionaries

@@ -11,6 +11,8 @@ paneru.setup({
 	overview_fingers = 4
     } },
     bindings = {
+	["overview"]       = "fn - f13",
+
 	-- In-Workspace Focus (Emacs style)
 	["window focus west"]  = "cmd + ctrl + alt - b",
 	["window focus east"]  = "cmd + ctrl + alt - f",
@@ -29,16 +31,11 @@ paneru.setup({
 	["window virtualmovenum 2"]  = "cmd + ctrl + alt + shift - 2",
 	["window virtualmovenum 3"]  = "cmd + ctrl + alt + shift - 3",
 
-	-- Stacking & Layout Controls
-	["window stack"]    = "cmd + ctrl + alt - x",
-	["window unstack"]  = "cmd + ctrl + alt - z",
-
 	-- Resizing & Positioning
 	["window resize"]  = "cmd + ctrl + alt - r",
 	["window shrink"]  = "cmd + ctrl + alt - s",
 	["window center"]  = "cmd + ctrl + alt - c",
 	["window manage"]  = "cmd + ctrl + alt - w",
-	["overview"]       = "fn - f13",
     },
     decorations = {
 	menu = { enabled = false },
@@ -50,7 +47,6 @@ paneru.setup({
 	colors = { title = "^Colors$", floating = true },
 	fonts = { title = "^Fonts$", floating = true },
 	fonts = { title = "ytr", floating = true },
-	messages = { title = ".*", bundle_id = "com.apple.MobileSMS", floating = true },
 	facetime = { title = ".*", bundle_id = "com.apple.Facetime", floating = true },
 	devicehub = { title = ".*", bundle_id = "com.apple.dt.Devices", floating = true },
 	iina = { title = ".*", bundle_id = "com.colliderli.iina", floating = true },
