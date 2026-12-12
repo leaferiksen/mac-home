@@ -1,4 +1,5 @@
-{:applications {:emacs ["^org\\.gnu\\.Emacs$"]}
+{:applications {:emacs ["^org\\.gnu\\.Emacs$"]
+		:safari ["^com\\.apple\\.Safari$"]},
  :main [{:des "Adjust keyboard brightness with ⌘f1 and ⌘f2"
 	 :rules [ [:!CC##f1 :illumination_decrement][:!CC##f2 :illumination_increment]]}
 	{:des "Give Mission Control (f3) to Paneru"
@@ -9,10 +10,10 @@
 	{:des "Colemak Extra Wide for emacs"
 	 :rules [;; global emacs
 		 [:!TT##comma :return_or_enter]  [:!TT##semicolon :tab]  [:!TT##j :delete_or_backspace [["rcmd-held" 0]]]
-		 [:!TT##e :up_arrow    [:!emacs ["rcmd-held" 0]]]
-		 [:!TT##k :down_arrow  [:!emacs ["rcmd-held" 0]]]
-		 [:!TT##w :right_arrow [:!emacs ["rcmd-held" 0]]]
-		 [:!TT##v :left_arrow  [:!emacs ["rcmd-held" 0]]]
+		 [:!TT##e :up_arrow    [:!emacs :!safari ["rcmd-held" 0]]]
+		 [:!TT##k :down_arrow  [:!emacs :!safari ["rcmd-held" 0]]]
+		 [:!TT##w :right_arrow [:!emacs :!safari ["rcmd-held" 0]]]
+		 [:!TT##v :left_arrow  [:!emacs :!safari ["rcmd-held" 0]]]
 		 ;; left hand
 		 [:##tab :q]         [:##q :w]  [:##w :f]  [:##e :p]  [:##r :g]
 		 [:##caps_lock :a]   [:##a :r]  [:##s :s]  [:##d :t]  [:##f :d]

@@ -2,16 +2,8 @@
     "$schema": "https://opencode.ai/config.json",
     "model": "strata/qwen3.8-flash-next-unsloth-ud-iq4_xs",
     "permissions": [
-        { "action": "*", "resource": "*", "effect": "ask" },
-        { "action": "read", "resource": "*", "effect": "allow" },
-        { "action": "grep", "resource": "*", "effect": "allow" },
-        { "action": "glob", "resource": "*", "effect": "allow" },
-        { "action": "webfetch", "resource": "*", "effect": "allow" },
-        { "action": "todowrite", "resource": "*", "effect": "allow" },
-        { "action": "skill", "resource": "*", "effect": "allow" },
-        { "action": "question", "resource": "*", "effect": "deny" },
-        { "action": "agent-tinyfish-ai_*", "resource": "*", "effect": "allow" },
-        { "action": "sosumi_*", "resource": "*", "effect": "allow" }
+        { "action": "shell", "resource": "*", "effect": "ask" },
+        { "action": "question", "resource": "*", "effect": "deny" }
     ],
     "experimental": { "policies": [ { "action": "provider.use", "resource": "opencode", "effect": "deny" } ] },
     "providers": {

@@ -19,6 +19,9 @@ export ic="/Users/leaf/Library/Mobile Documents/com~apple~CloudDocs/"
 export sf="/Users/leaf/Documents/College/"
 export sd="/Volumes/Leafs Media"
 
+# quit the Emacs behind emacs-ghostty-web (same as M-x kill-emacs)
+alias emacs-stop='emacsclient -q -e "(kill-emacs)" 2>/dev/null'
+
 # My fun tools
 alias q='qlmanage -p'
 alias ani-cli='ani-cli -q 1080'

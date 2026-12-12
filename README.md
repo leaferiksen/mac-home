@@ -67,7 +67,7 @@ Schedule **▼ Sunrise to Sunset**
 
 - Results from system → iPhone Apps **☒**
 - Clipboard history is available in Spotlight **▼ 7 days**
-- Search Privacy… **Bluetooth File Exchange**, **Image Playground**, **Podcasts**, **Stocks**, **Tips**
+- Search Privacy… **Bluetooth File Exchange**, **Image Playground**, **Podcasts**, **Siri AI**, **Tips**
 
 ### Privacy & Security
 
