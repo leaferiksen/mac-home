@@ -174,18 +174,25 @@ clients) keep their own geometry."
 (add-to-list 'imagemagick-enabled-types 'JXL)
 
 ;; ns (macOS)
+;; Purely graphical settings only: rounded frames and fontsets.  Everything
+;; else macOS-specific lives in the `system-type' block below, so daemon and
+;; TTY sessions load it too.
 (when (eq window-system 'ns)
-  
   (add-to-list 'default-frame-alist '(undecorated-round . t))
-  
+
   ;; fonts
   ;; Nerd Font Core Icons: Unicode Plane 0 (BMP)
   (set-fontset-font t '(#xE000 . #xF8FF) "Symbols Nerd Font")
   ;; Nerd Fonts Material Design Icons: Unicode Plane 15 (PUA-A)
   (set-fontset-font t '(#xF0001 . #xF1AF0) "Symbols Nerd Font")
   ;; SF Symbols: Unicode Plane 16 (PUA-B)
-  (set-fontset-font t '(#x100000 . #x10FFFD) "SF Pro Display")
+  (set-fontset-font t '(#x100000 . #x10FFFD) "SF Pro Display"))
 
+;; macOS
+;; Everything macOS that also works without a graphical frame.  Guard on
+;; `system-type', not `window-system': a daemon or TTY session has none,
+;; and that's where most of this is still wanted.
+(when (eq system-type 'darwin)
   (defun dired-install-dmg ()
     "Mount a .dmg file at point, copy its .app to ~/Applications/, then eject and optionally delete .dmg."
     (interactive)
@@ -206,6 +213,8 @@ clients) keep their own geometry."
 
   ;; xcode
   ;; https://danielde.dev/blog/emacs-for-swift-development
+  ;; AppleScript needs an initialized NS display, so these error in a
+  ;; daemon or tty-only session until the process has a graphical frame.
   (defun xcode--do (&rest verbs)
     (dolist (v verbs)
       (ns-do-applescript
@@ -236,7 +245,47 @@ clients) keep their own geometry."
 
   ;; exec-path-from-shell (no deferring hook/bind/mode, so load it now)
   (require 'exec-path-from-shell)
-  (exec-path-from-shell-initialize))
+  (exec-path-from-shell-initialize)
+
+  ;; themes
+  ;; Follow macOS light/dark without polling or AppleScript: a
+  ;; `dark-notify' child prints the current value at start and one line
+  ;; per change after that, so the watcher alone applies the startup
+  ;; theme and keeps following; the first frame may boot briefly
+  ;; un-themed.  The watcher fires after init, so the modus-themes
+  ;; settings in Custom below apply to its first theme load.
+  (defun my/apply-theme (appearance)
+    "Load the modus theme matching APPEARANCE, 'light or 'dark."
+    (mapc #'disable-theme custom-enabled-themes)
+    (load-theme (if (eq appearance 'dark)
+                    'modus-vivendi-tinted
+                  'modus-operandi-tinted)
+                t))
+
+  (defvar my/appearance-change-hook nil
+    "Hook run with 'light or 'dark when macOS appearance changes.")
+
+  (add-hook 'my/appearance-change-hook #'my/apply-theme)
+
+  (defvar my/dark-notify-process nil)
+
+  (defun my/start-appearance-watcher ()
+    "Listen for macOS appearance events without polling."
+    (when (and (executable-find "dark-notify")
+               (not (process-live-p my/dark-notify-process)))
+      (setq my/dark-notify-process
+            (make-process
+             :name "dark-notify"
+             :command '("dark-notify")
+             :noquery t
+             :filter
+             (lambda (_proc output)
+               (dolist (mode (split-string output))
+                 (pcase mode
+                   ("dark" (run-hook-with-args 'my/appearance-change-hook 'dark))
+                   ("light" (run-hook-with-args 'my/appearance-change-hook 'light)))))))))
+
+  (add-hook 'emacs-startup-hook #'my/start-appearance-watcher))
 
 ;; project
 (defun project-npm-run ()
@@ -252,12 +301,6 @@ clients) keep their own geometry."
     (compile (format "npm run %s" script))))
 (keymap-set project-prefix-map "s" #'ghostel-project)
 (keymap-set project-prefix-map "n" #'project-npm-run)
-
-;; ytr
-
-(with-eval-after-load 'ytr
-  (ytr-macos-use-sf-symbols))
-(keymap-global-set "C-c r" #'ytr)
 
 ;; yt-dlp
 (defun yt-dlp-download ()
@@ -680,12 +723,12 @@ Jump to the PDF in Dired when done, whether or not one was there before."
  '(osx-dictionary-allowed-dictionaries
    '("New Oxford American Dictionary" "Oxford American Writer’s Thesaurus" "Wikipedia"))
  '(package-selected-packages
-   '(agent-shell anglish apheleia arduino-cli-mode auto-dark betweenle bibtex-completion clojure-mode consult
+   '(agent-shell anglish apheleia arduino-cli-mode betweenle bibtex-completion clojure-mode consult
 		 csv-mode dwim-shell-command elfeed elfeed-org elfmt exec-path-from-shell ghostel
 		 google-translate hackernews lorem-ipsum markdown-indent-mode nerd-icons-completion
 		 nerd-icons-multimodal nerd-icons-speedbar nov obsidian-cli osx-dictionary
 		 rainbow-mode read-aloud remoto swift-mode typst-ts-mode visual-fill-column
-		 writegood-mode ytr))
+		 writegood-mode))
  '(package-vc-allow-build-commands t)
  '(package-vc-register-as-project nil)
  '(package-vc-selected-packages
@@ -747,31 +790,6 @@ Jump to the PDF in Dired when done, whether or not one was there before."
  '(mode-line-inactive ((t (:box (:line-width 5 :style flat-button)))))
  '(speedbar-separator-face ((t (:box (:line-width 5 :style flat-button)))))
  '(variable-pitch ((t (:height 180 :family "Atkinson Hyperlegible Next")))))
-
-;; themes
-;; Follow macOS light/dark with auto-dark.  Status never uses AppleScript:
-;; AppKit's `ns-system-appearance' when this Emacs-plus build's patch has
-;; set it (GUI), otherwise a cheap `defaults' read that also works in a
-;; daemon.  AppKit's change hook only fires in the process owning the NS
-;; application — never a daemon — so under a daemon poll instead; a GUI
-;; start gets instant delivery.  Enabled after Custom so the modus-themes
-;; settings are in effect on the first theme load.
-(require 'auto-dark)
-(setq auto-dark-themes '((modus-vivendi-tinted) (modus-operandi-tinted))
-      auto-dark-detection-method 'applescript) ; probe overridden below
-(defun auto-dark--current-mode-applescript ()
-  "Report macOS appearance without AppleScript: `ns-system-appearance'
-if AppKit has set it, else the user defaults value."
-  (or ns-system-appearance
-      (and (equal "Dark" (car (ignore-errors
-                              (process-lines "defaults" "read" "-g"
-                                             "AppleInterfaceStyle"))))
-           'dark)
-      'light))
-(auto-dark-mode 1)
-(when (daemonp)
-  (setq auto-dark-polling-interval-seconds 60)
-  (auto-dark-start-timer))
 
 (provide 'init)
 ;;; init.el ends here
