@@ -15,14 +15,70 @@
 ;; environment
 (setenv "GIT_EDITOR" "emacsclient")
 
+;; gui emacs
+;; Padding, resizing and menu-bar trimming only concern Emacs once it
+;; actually draws a frame; terminal frames have no pixel borders to pad, no
+;; pixel metrics to resize by, and no menu bar to trim.  A daemon
+;; (`--bg-daemon') runs its init file before any frame exists, so defer the
+;; per-frame pieces to the first GUI frame.  `daemonp' is consulted first so
+;; the selected-frame based checks below never run without one.
+(when (or (daemonp) (display-graphic-p))
+  (defun almost-maximize-frame ()
+    "Borderless maximise with margins for tiling."
+    (interactive)
+    (set-frame-width (selected-frame) (- (display-pixel-width) 100) nil t))
+  (defun my/finish-gui-frame (frame)
+    "Tile the first GUI FRAME.
+Runs from `after-make-frame-functions' when Emacs started as a daemon;
+removes itself once it has seen a GUI frame, so later frames (and TTY
+clients) keep their own geometry."
+    (when (display-graphic-p frame)
+      (remove-hook 'after-make-frame-functions #'my/finish-gui-frame)
+      (with-selected-frame frame
+        (almost-maximize-frame))))
+  (add-to-list 'default-frame-alist '(internal-border-width . 20))
+  (add-to-list 'default-frame-alist '(right-divider-width . 1))
+  (add-to-list 'default-frame-alist '(bottom-divider-width . 1))
+  ;; Hide menu-bar entries that are not from the global keymap
+  (let ((map (make-sparse-keymap)))
+    (add-to-list 'emulation-mode-map-alists `((t . ,map)))
+    (add-hook 'menu-bar-update-hook
+              (lambda ()
+                (setcdr map nil)
+                (dolist (m (remq map (current-active-maps)))
+                  (let ((menu (lookup-key m [menu-bar])))
+                    (when (keymapp menu)
+                      (map-keymap
+                       (lambda (key _)
+                         (unless (memq key '(file edit options buffer tools help-menu))
+                           (define-key map (vector 'menu-bar key) 'undefined)))
+                       menu)))))))
+  (if (daemonp)
+      (add-hook 'after-make-frame-functions #'my/finish-gui-frame)
+    (add-hook 'after-init-hook #'almost-maximize-frame)))
+
+;; tty frames
+;; The "File Edit ..." hints line wastes a row in a terminal frame.  The
+;; menu bars stay as configured everywhere else: the system one under
+;; ns and the trimmed GUI one.
+(defun my/finish-tty-frame (frame)
+  "Hide the menu-bar hints line on terminal FRAME."
+  (unless (display-graphic-p frame)
+    (set-frame-parameter frame 'menu-bar-lines 0)))
+(dolist (frame (frame-list))
+  (my/finish-tty-frame frame))
+(add-hook 'after-make-frame-functions #'my/finish-tty-frame)
+
+;; web terminal frames
+;; emacs-ghostty-web (~/Git/emacs-ghostty-web) draws Emacs in a browser
+;; tab and ships the OSC 52 glue its client talks to: tagged tab frames
+;; get the terminal parameter xterm.el would have set, so kills leave as
+;; OSC 52 and the tab lifts them onto the macOS clipboard.  NOERROR so a
+;; missing checkout just skips it — tabs still open, kills stay in the
+;; kill ring.
+(load "~/Git/emacs-ghostty-web/emacs-ghostty-web.el" t)
+
 ;; emacs
-(add-to-list 'default-frame-alist '(internal-border-width . 20))
-(add-to-list 'default-frame-alist '(right-divider-width . 1))
-(add-to-list 'default-frame-alist '(bottom-divider-width . 1))
-(defun almost-maximize-frame ()
-  "Borderless maximise with margins for tiling."
-  (interactive)
-  (set-frame-width (selected-frame) (- (display-pixel-width) 100) nil t))
 (defun my/fill-or-unfill (&optional arg)
   "Fill the current region or paragraph. With ARG, unfill it."
   (interactive "P")
@@ -31,28 +87,12 @@
         (fill-region (region-beginning) (region-end))
       (fill-paragraph))))
 (global-set-key [remap fill-paragraph] #'my/fill-or-unfill)
-(add-hook 'after-init-hook #'almost-maximize-frame)
 (add-hook 'emacs-startup-hook #'server-start)
 (windmove-default-keybindings 'super)
 (add-hook 'text-mode-hook #'visual-line-mode)
 (add-hook 'prog-mode-hook #'visual-line-mode)
 (setcdr visual-line-mode-map nil)
 (add-hook 'after-init-hook #'nerd-icons-completion-mode)
-
-;; Hide menu-bar entries that are not from the global keymap
-(let ((map (make-sparse-keymap)))
-  (add-to-list 'emulation-mode-map-alists `((t . ,map)))
-  (add-hook 'menu-bar-update-hook
-            (lambda ()
-              (setcdr map nil)
-              (dolist (m (remq map (current-active-maps)))
-                (let ((menu (lookup-key m [menu-bar])))
-                  (when (keymapp menu)
-                    (map-keymap
-                     (lambda (key _)
-                       (unless (memq key '(file edit options buffer tools help-menu))
-                         (define-key map (vector 'menu-bar key) 'undefined)))
-                     menu)))))))
 
 (defvar-keymap my-icomplete-repeat-map
   :repeat t
@@ -137,13 +177,6 @@
 (when (eq window-system 'ns)
   
   (add-to-list 'default-frame-alist '(undecorated-round . t))
-  
-  (defun auto-theme (appearance)
-    "Load theme matching system APPEARANCE."
-    (mapc #'disable-theme custom-enabled-themes)
-    (load-theme (if (eq appearance 'dark) 'modus-vivendi-tinted 'modus-operandi-tinted) t))
-  ;; term/ns-win (loaded by the NS port during startup, before init.el runs)
-  (add-hook 'ns-system-appearance-change-functions #'auto-theme)
   
   ;; fonts
   ;; Nerd Font Core Icons: Unicode Plane 0 (BMP)
@@ -495,7 +528,7 @@ Jump to the PDF in Dired when done, whether or not one was there before."
 
 (dolist (fn '(variable-pitch-mode
               visual-fill-column-mode
-              markdown-indent-mode
+              visual-wrap-prefix-mode
               obsidian-cli-mode
               macos-text-qol-mode
 	      markdown-ts-dnd-mode
@@ -647,7 +680,7 @@ Jump to the PDF in Dired when done, whether or not one was there before."
  '(osx-dictionary-allowed-dictionaries
    '("New Oxford American Dictionary" "Oxford American Writer’s Thesaurus" "Wikipedia"))
  '(package-selected-packages
-   '(agent-shell anglish apheleia arduino-cli-mode betweenle bibtex-completion clojure-mode consult
+   '(agent-shell anglish apheleia arduino-cli-mode auto-dark betweenle bibtex-completion clojure-mode consult
 		 csv-mode dwim-shell-command elfeed elfeed-org elfmt exec-path-from-shell ghostel
 		 google-translate hackernews lorem-ipsum markdown-indent-mode nerd-icons-completion
 		 nerd-icons-multimodal nerd-icons-speedbar nov obsidian-cli osx-dictionary
@@ -714,6 +747,31 @@ Jump to the PDF in Dired when done, whether or not one was there before."
  '(mode-line-inactive ((t (:box (:line-width 5 :style flat-button)))))
  '(speedbar-separator-face ((t (:box (:line-width 5 :style flat-button)))))
  '(variable-pitch ((t (:height 180 :family "Atkinson Hyperlegible Next")))))
+
+;; themes
+;; Follow macOS light/dark with auto-dark.  Status never uses AppleScript:
+;; AppKit's `ns-system-appearance' when this Emacs-plus build's patch has
+;; set it (GUI), otherwise a cheap `defaults' read that also works in a
+;; daemon.  AppKit's change hook only fires in the process owning the NS
+;; application — never a daemon — so under a daemon poll instead; a GUI
+;; start gets instant delivery.  Enabled after Custom so the modus-themes
+;; settings are in effect on the first theme load.
+(require 'auto-dark)
+(setq auto-dark-themes '((modus-vivendi-tinted) (modus-operandi-tinted))
+      auto-dark-detection-method 'applescript) ; probe overridden below
+(defun auto-dark--current-mode-applescript ()
+  "Report macOS appearance without AppleScript: `ns-system-appearance'
+if AppKit has set it, else the user defaults value."
+  (or ns-system-appearance
+      (and (equal "Dark" (car (ignore-errors
+                              (process-lines "defaults" "read" "-g"
+                                             "AppleInterfaceStyle"))))
+           'dark)
+      'light))
+(auto-dark-mode 1)
+(when (daemonp)
+  (setq auto-dark-polling-interval-seconds 60)
+  (auto-dark-start-timer))
 
 (provide 'init)
 ;;; init.el ends here
