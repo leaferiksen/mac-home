@@ -8,7 +8,7 @@
     "experimental": { "policies": [ { "action": "provider.use", "resource": "opencode", "effect": "deny" } ] },
     "providers": {
         "strata": {
-            "name": "Strata",
+            "name": "TS",
             "package": "aisdk:@ai-sdk/openai-compatible",
             "settings": {
                 "baseURL": "http://framework.tailc2046f.ts.net:8095/v1",
@@ -16,19 +16,8 @@
             },
             "models": {
                 "qwen3.8-flash-next-unsloth-ud-iq4_xs": {
-                    "name": "Qwen 3.8 Flash Next",
+                    "name": "QFN",
                     "limit": { "context": 131072, "output": 32000 }
-                }
-            }
-        },
-        "ollama": {
-            "name": "Ollama",
-            "package": "aisdk:@ai-sdk/openai-compatible",
-            "settings": { "baseURL": "http://100.112.227.27:11434/v1" },
-            "models": {
-                "qwen3.8:27b-mtp-large": {
-                    "name": "Qwen 3.8",
-                    "limit": { "context": 65536, "output": 32000 }
                 }
             }
         }

@@ -6,8 +6,6 @@
 
 ;;; Code:
 
-(global-set-key (kbd "C-c m") #'applemusic-menu)
-
 ;; package.el
 (require 'package)
 (add-to-list 'package-archives '("melpa" . "https://melpa.org/packages/") t)
@@ -179,7 +177,7 @@ clients) keep their own geometry."
 ;; TTY sessions load it too.
 (when (eq window-system 'ns)
   (add-to-list 'default-frame-alist '(undecorated-round . t))
-
+  
   ;; fonts
   ;; Nerd Font Core Icons: Unicode Plane 0 (BMP)
   (set-fontset-font t '(#xE000 . #xF8FF) "Symbols Nerd Font")
@@ -193,6 +191,8 @@ clients) keep their own geometry."
 ;; `system-type', not `window-system': a daemon or TTY session has none,
 ;; and that's where most of this is still wanted.
 (when (eq system-type 'darwin)
+  (global-set-key (kbd "C-c m") #'applemusic-menu)
+
   (defun dired-install-dmg ()
     "Mount a .dmg file at point, copy its .app to ~/Applications/, then eject and optionally delete .dmg."
     (interactive)
@@ -715,9 +715,7 @@ Jump to the PDF in Dired when done, whether or not one was there before."
  '(mouse-wheel-scroll-amount
    '(1 ((shift) . hscroll) ((meta)) ((control) . 1) ((control meta) . 1)))
  '(nov-text-width t)
- '(ns-alternate-modifier 'none)
  '(ns-function-modifier 'hyper)
- '(ns-right-alternate-modifier 'meta)
  '(obsidian-cli-note-extensions '("md" "tsv"))
  '(obsidian-cli-rename-on-save t)
  '(osx-dictionary-allowed-dictionaries
@@ -773,7 +771,8 @@ Jump to the PDF in Dired when done, whether or not one was there before."
  '(window-divider-default-bottom-width 4)
  '(window-divider-default-right-width 4)
  '(window-divider-mode t)
- '(word-wrap-by-category t))
+ '(word-wrap-by-category t)
+ '(xterm-mouse-mode t))
 
 (custom-set-faces
  ;; custom-set-faces was added by Custom.

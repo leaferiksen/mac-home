@@ -47,6 +47,7 @@ paneru.setup({
 	colors = { title = "^Colors$", floating = true },
 	fonts = { title = "^Fonts$", floating = true },
 	fonts = { title = "ytr", floating = true },
+	stickies = { title = ".*", bundle_id = "com.apple.Stickies", floating = true },
 	facetime = { title = ".*", bundle_id = "com.apple.Facetime", floating = true },
 	devicehub = { title = ".*", bundle_id = "com.apple.dt.Devices", floating = true },
 	iina = { title = ".*", bundle_id = "com.colliderli.iina", floating = true },
